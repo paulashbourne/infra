@@ -213,7 +213,7 @@ resource "aws_iam_instance_profile" "pilot" {
 
 resource "aws_instance" "pilot" {
   ami                         = nonsensitive(data.aws_ssm_parameter.ami.value)
-  instance_type               = "t4g.micro"
+  instance_type               = "t4g.small"
   subnet_id                   = aws_subnet.pilot.id
   associate_public_ip_address = true
   vpc_security_group_ids      = [aws_security_group.app.id]

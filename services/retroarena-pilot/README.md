@@ -1,6 +1,8 @@
 # RetroArena isolated coordinator
 
-This stack owns one Graviton micro in us-east-1, a dedicated VPC and subnet, an Elastic IP, the origin DNS name and exportable certificate, the host and application roles, a KMS key, a versioned recovery bucket and three alarms. The web distribution, identity DNS, SES domain and two managed TURN channels belong to [the edge stack](../retroarena/README.md). The application repository owns systemd, nginx, backup and release code in `scripts/pilot`.
+This stack owns one Graviton `t4g.small` (2 GiB) with standard CPU credits in us-east-1, a dedicated VPC and subnet, an Elastic IP, the origin DNS name and exportable certificate, the host and application roles, a KMS key, a versioned recovery bucket and three alarms. The web distribution, identity DNS, SES domain and two managed TURN channels belong to [the edge stack](../retroarena/README.md). The application repository owns systemd, nginx, backup and release code in `scripts/pilot`.
+
+The [T4g trial](https://aws.amazon.com/ec2/instance-types/t4/) includes 750 hours per month across regions through December 31, 2027. Check aggregate usage and review the instance size before expiry. The regular small rate is twice the micro rate. For a resize, update the size check in `verify-plan.py` with the Terraform setting, retain standard CPU credits and verify an in-place change. Take a versioned backup and check for active sessions before stopping the single writer. Confirm the same instance, encrypted root volume, Elastic IP and origin DNS after startup.
 
 ## Safe changes
 

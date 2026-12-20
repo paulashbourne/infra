@@ -14,7 +14,8 @@ for resource in resources.values():
         sys.exit("Unexpected cross-network, shared or extra-cost resource")
 node = resources["aws_instance.pilot"]["change"]["after"]
 assert node["disable_api_termination"] and not node.get("key_name")
-assert node["instance_type"] == "t4g.micro"
+assert node["instance_type"] == "t4g.small"
+assert node["credit_specification"][0]["cpu_credits"] == "standard"
 assert node["root_block_device"][0]["encrypted"]
 assert not node["root_block_device"][0]["delete_on_termination"]
 assert node["metadata_options"][0]["http_tokens"] == "required"
