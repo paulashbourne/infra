@@ -1,0 +1,9 @@
+*.tfvars
+*.tfvars.json
+*.tfplan
+*.plan
+*.tfplan.*
+*.pem
+*.key
+*.tar.gz
+crash*.log
