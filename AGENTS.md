@@ -8,6 +8,10 @@ The RetroArena stack can also manage additional custom domains (currently `retro
 - `main.tf`, `variables.tf`, `versions.tf`: root DNS stack (Route53 hosted zones + records for base domains).
 - `services/retroarena/`: RetroArena hosting stack (CloudFront, S3, EC2 coordinator, optional custom domain wiring).
 
+## RetroArena incoming mail
+
+The [catch-all](services/retroarena-mail/README.md) uses separate private state. It depends on the existing SES identity in the edge stack and Duo's active us-east-1 receipt rule set. Never switch the active set, claim the identity, change personal MX records or apply another stack for this service. Keep the destination, state and message data private. Test aliases and loops, check the reviewed plan and compare the Duo rule before and after any apply.
+
 ## Portfolio Pulse Ingress Notes
 - Root Terraform owns DNS for `portfoliopulse.paulashbourne.com`, pointing it at `paulnode-uswest2.tail9cc783.ts.net`.
 - The HTTPS reverse proxy itself is live nginx config on `paulnode-uswest2`, not currently codified in this repo.

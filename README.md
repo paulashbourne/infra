@@ -7,6 +7,7 @@ Route53 DNS bootstrap for:
 
 Service stacks:
 
+- [RetroArena mail](services/retroarena-mail/README.md) forwards incoming mail at `retroarena.live` to the owner’s inbox. The personal domain keeps iCloud Mail.
 - `services/retroarena` for RetroArena app hosting (`retroarena.live` with optional legacy aliases like `n64.paulashbourne.ca`)
 - SES sender-domain DNS for Portfolio Pulse email notifications (`portfoliopulse.paulashbourne.com`)
 

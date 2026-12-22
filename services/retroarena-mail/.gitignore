@@ -1,0 +1,6 @@
+*.tfvars
+*.tfvars.json
+*.tfplan
+*.zip
+*.log
+__pycache__/
