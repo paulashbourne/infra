@@ -24,9 +24,19 @@ The only DNS resource here is the apex MX in the RetroArena hosted zone.
 Terraform refuses to overwrite an existing MX. Never destroy or deactivate
 the shared rule set while either service depends on it.
 
-SES requires TLS and scans messages. The function filters failed DMARC,
-mail without passing spam and virus checks, loops, delivery reports and
-automatic replies. It re-sends from a fixed address. IAM restricts recipients
+SES requires TLS and scans messages. The function rejects failed DMARC,
+mail without passing virus scans, loops, delivery reports and automatic replies.
+Mail must pass the spam check with one narrow exception. SES flagged both of
+the app’s own recovery messages on December 21. A GRAY or FAIL spam verdict
+can pass only with a passing SES DKIM result, a PASS or GRAY DMARC result,
+a single matching envelope and To address, the app's noreply sender, and
+the exact plain text recovery template and HTTPS link. The forwarder rebuilds
+that body without the original headers or attachments. Repeat the tests when
+changing `server/accountAccess.mjs` in RetroArena. Check Gmail Spam as well
+as the inbox. Gmail classified one of the two successful deliveries as spam.
+Only fixed diagnostic messages are logged.
+
+The function sends from a fixed address. IAM restricts recipients
 to the private inbox, storage to the incoming prefix and invocation to this rule.
 Processed and filtered messages are deleted from encrypted private S3 storage.
 Lambda can retry transient failures. S3 lifecycle schedules remaining objects for

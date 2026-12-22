@@ -152,7 +152,8 @@ class TestForwarder(unittest.TestCase):
         self.s3.delete_object.side_effect = RuntimeError(DEST)
         with patch("builtins.print") as log:
             self.forwarded()
-            log.assert_called_once_with("Object cleanup deferred to bucket lifecycle")
+            self.assertEqual([c.args[0] for c in log.call_args_list],
+                             ["Forward accepted by SES", "Object cleanup deferred to bucket lifecycle"])
 
     def test_reject_bad_event(self):
         with patch.dict(self.envelope, messageId="../origin"):
@@ -160,6 +161,45 @@ class TestForwarder(unittest.TestCase):
                 self.invoke()
         self.s3.get_object.assert_not_called()
         self.s3.delete_object.assert_not_called()
+        self.mail.send_email.assert_not_called()
+
+
+    def set_recovery(self):
+        self.msg = EmailMessage()
+        self.msg["From"] = "noreply@retroarena.live"
+        self.msg["To"] = SOURCE
+        self.msg["Subject"] = "Reset your RetroArena password"
+        self.msg.set_content("Use this link within 30 minutes to choose a new password:\n\n"
+                             "https://retroarena.live/reset-password#token=" + "A" * 43 +
+                             "\n\nIf you did not request this, you can ignore this email.")
+        self.receipt["spamVerdict"] = {"status": "GRAY"}
+        self.receipt["dkimVerdict"] = {"status": "PASS"}
+        self.receipt["dmarcVerdict"] = {"status": "GRAY"}
+
+    def test_signed_plain_text_reset(self):
+        self.set_recovery()
+        with patch("builtins.print") as log:
+            result = self.forwarded()
+        self.assertIn("token=" + "A" * 43, result.get_content())
+        self.assertNotIn("token=", str(log.call_args_list))
+        self.assertNotIn("Reply-To", result)
+
+    def test_no_general_spam_exception(self):
+        self.set_recovery()
+        for key, verdict in (("virusVerdict", "FAIL"), ("dmarcVerdict", "FAIL"),
+                             ("dkimVerdict", "GRAY"), ("spamVerdict", "PROCESSING_FAILED")):
+            with patch.dict(self.receipt, {key: {"status": verdict}}):
+                self.invoke()
+        for field in ("From", "To", "Subject"):
+            self.set_recovery()
+            self.msg.replace_header(field, "other@example.net")
+            self.invoke()
+        self.set_recovery()
+        self.msg.set_content(self.msg.get_content().replace("retroarena.live/", "other.example/"))
+        self.invoke()
+        self.set_recovery()
+        self.msg.add_attachment(b"other", maintype="application", subtype="octet-stream")
+        self.invoke()
         self.mail.send_email.assert_not_called()
 
 
